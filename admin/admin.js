@@ -10,10 +10,13 @@ const fail=e=>msg(e?.message||'Something went wrong. Try again.',true);
 function pane(id){for(const name of ['login','mfa','dashboard'])$(name).hidden=name!==id;$('signout').hidden=id==='login'}
 function clearPrivate(){rows=[];active=null;factorId=null;$('list').replaceChildren();$('stats').replaceChildren();$('edit-form').reset();$('preview-pane').hidden=true;$('preview-body').textContent='';$('enrollment').hidden=true;$('qr').removeAttribute('src');$('secret').textContent='';$('otp').value=''}
 function readForm(){const row={};for(const key of fields){const el=$(key);row[key]=checks.has(key)?el.checked:arrays.has(key)?[...new Set(el.value.split(',').map(v=>v.trim()).filter(Boolean))]:el.value.trim()}return row}
+function resizeEditors(){if(CSS.supports('field-sizing','content'))return;for(const el of document.querySelectorAll('#edit-form textarea')){el.style.height='auto';el.style.height=Math.min(Math.max(el.scrollHeight+2,72),window.innerHeight*.65)+'px';}}
+for(const el of document.querySelectorAll('#edit-form textarea'))el.addEventListener('input',resizeEditors);
+window.addEventListener('resize',resizeEditors);
 function fill(row){
  active=row||null;$('edit-form').reset();$('slug').readOnly=Boolean(row?.published_commit);
  for(const key of fields){const el=$(key);if(checks.has(key))el.checked=Boolean(row?.[key]);else if(arrays.has(key))el.value=(row?.[key]||[]).join(', ');else el.value=row?.[key]|| (key==='status'?'draft':'')}
- $('delete-template').hidden=!row; $('editor-title').textContent=row?'Edit template':'New template';$('preview-pane').hidden=true;msg(row?.published_at?'Last published: '+new Date(row.published_at).toLocaleString('en-GB')+'. Saving changes does not alter the live version.':'',false,'editor-status');
+ $('delete-template').hidden=!row; requestAnimationFrame(resizeEditors); $('editor-title').textContent=row?'Edit template':'New template';$('preview-pane').hidden=true;msg(row?.published_at?'Last published: '+new Date(row.published_at).toLocaleString('en-GB')+'. Saving changes does not alter the live version.':'',false,'editor-status');
 }
 function render(){
  const stat=[['Managed templates',rows.length],['Drafts',rows.filter(x=>x.status==='draft').length],['In review',rows.filter(x=>x.status==='review').length],['Previously published',rows.filter(x=>x.published_at).length]];
@@ -34,7 +37,7 @@ async function route(){
  const {data:member,error:membershipError}=await db.from('cms_admins').select('user_id').eq('user_id',user.id).maybeSingle();
  if(membershipError||!member){await db.auth.signOut();clearPrivate();pane('login');msg('This account is not an authorised Britain Asks editor.',true);return}
  const {data:aal,error:aalError}=await db.auth.mfa.getAuthenticatorAssuranceLevel();if(aalError)throw aalError;
- if(aal.currentLevel==='aal2'){await load();pane('dashboard');msg('');return}
+ if(aal.currentLevel==='aal2'){await load();pane('dashboard');requestAnimationFrame(resizeEditors);msg('');return}
  pane('mfa');const {data:factors,error:factorsError}=await db.auth.mfa.listFactors();if(factorsError)throw factorsError;
  const verified=factors.totp.find(f=>f.status==='verified');
  if(verified){factorId=verified.id;$('enrollment').hidden=true;$('mfa-message').textContent='Enter the six-digit code from your authenticator app.'}
