@@ -8,7 +8,9 @@ const arrays=new Set(['topics','keywords']);
 const msg=(text,error=false,id='notice')=>{$(id).textContent=text;$(id).classList.toggle('error',error)};
 const fail=e=>msg(e?.message||'Something went wrong. Try again.',true);
 function pane(id){for(const name of ['login','mfa','dashboard'])$(name).hidden=name!==id;$('signout').hidden=id==='login'}
-function clearPrivate(){rows=[];active=null;factorId=null;$('list').replaceChildren();$('stats').replaceChildren();$('edit-form').reset();$('preview-pane').hidden=true;$('preview-body').textContent='';$('enrollment').hidden=true;$('qr').removeAttribute('src');$('secret').textContent='';$('otp').value=''}
+function showAdminView(view){if(!$('admin-nav'))return;for(const el of document.querySelectorAll('[data-admin-view]'))el.hidden=el.dataset.adminView!==view;for(const el of document.querySelectorAll('[data-admin-target]')){if(el.dataset.adminTarget===view)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');}if(view==='templates')requestAnimationFrame(resizeEditors);}
+for(const el of document.querySelectorAll('[data-admin-target]'))el.addEventListener('click',()=>showAdminView(el.dataset.adminTarget));
+function clearPrivate(){rows=[];active=null;factorId=null;if($('overview-stats'))$('overview-stats').replaceChildren();$('list').replaceChildren();$('stats').replaceChildren();$('edit-form').reset();$('preview-pane').hidden=true;$('preview-body').textContent='';$('enrollment').hidden=true;$('qr').removeAttribute('src');$('secret').textContent='';$('otp').value=''}
 function readForm(){const row={};for(const key of fields){const el=$(key);row[key]=checks.has(key)?el.checked:arrays.has(key)?[...new Set(el.value.split(',').map(v=>v.trim()).filter(Boolean))]:el.value.trim()}return row}
 function resizeEditors(){if(CSS.supports('field-sizing','content'))return;for(const el of document.querySelectorAll('#edit-form textarea')){el.style.height='auto';el.style.height=Math.min(Math.max(el.scrollHeight+2,72),window.innerHeight*.65)+'px';}}
 for(const el of document.querySelectorAll('#edit-form textarea'))el.addEventListener('input',resizeEditors);
@@ -21,6 +23,7 @@ function fill(row){
 function render(){
  const stat=[['Managed templates',rows.length],['Drafts',rows.filter(x=>x.status==='draft').length],['In review',rows.filter(x=>x.status==='review').length],['Previously published',rows.filter(x=>x.published_at).length]];
  $('stats').replaceChildren(...stat.map(([label,count])=>{const d=document.createElement('div');d.className='stat';const n=document.createElement('strong');n.textContent=count;const s=document.createElement('span');s.textContent=label;d.append(n,s);return d}));
+ if($('overview-stats'))$('overview-stats').replaceChildren(...$('stats').children.length?Array.from($('stats').children,x=>x.cloneNode(true)):[]);
  const query=$('search').value.trim().toLowerCase(), status=$('filter').value;
  const filtered=rows.filter(r=>(!status||r.status===status)&&[r.title,r.category,r.summary,...r.keywords,...r.topics].join(' ').toLowerCase().includes(query));
  $('count').textContent=filtered.length;
@@ -37,7 +40,7 @@ async function route(){
  const {data:member,error:membershipError}=await db.from('cms_admins').select('user_id').eq('user_id',user.id).maybeSingle();
  if(membershipError||!member){await db.auth.signOut();clearPrivate();pane('login');msg('This account is not an authorised Britain Asks editor.',true);return}
  const {data:aal,error:aalError}=await db.auth.mfa.getAuthenticatorAssuranceLevel();if(aalError)throw aalError;
- if(aal.currentLevel==='aal2'){await load();pane('dashboard');requestAnimationFrame(resizeEditors);msg('');return}
+ if(aal.currentLevel==='aal2'){await load();pane('dashboard');showAdminView('overview');requestAnimationFrame(resizeEditors);msg('');return}
  pane('mfa');const {data:factors,error:factorsError}=await db.auth.mfa.listFactors();if(factorsError)throw factorsError;
  const verified=factors.totp.find(f=>f.status==='verified');
  if(verified){factorId=verified.id;$('enrollment').hidden=true;$('mfa-message').textContent='Enter the six-digit code from your authenticator app.'}
