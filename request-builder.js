@@ -10,9 +10,9 @@
   const sar=kind()==='sar';
   $('foi-fields').hidden=sar;$('law').disabled=sar;$('law').required=!sar;$('sar-info').hidden=!sar;
   $('recipient-label').textContent=sar?'Official privacy or data protection email (optional)':'Official FOI email (optional)';
-  $('contact-hint').textContent=sar?'Check the organisation’s privacy notice for the correct contact. Send from your own email and verify the recipient.':'Check the organisation’s official FOI page. Your sending email can serve as your correspondence address.';
+  $('contact-hint').textContent=sar?'Check the organisation’s privacy notice for the correct contact. Send from your own email and verify the recipient.':'Check the organisation’s official FOI page. The email address you send from can be used for replies.';
   $('records-label').textContent=sar?'What personal data do you want to receive? *':'What recorded information do you want? *';
-  $('records').placeholder=sar?'e.g. Copies of correspondence about me, account records and relevant notes (do not enter sensitive identifiers)':'e.g. Copies of contracts for a specified service and related spending records';
+  $('records').placeholder=sar?'e.g. Copies of correspondence about me, account records and relevant notes (do not enter sensitive personal details)':'e.g. Copies of contracts for a specified service and related spending records';
  }
  function markStale(){
   if(generated){dirty=true;say('Details changed. Generate a new draft to use the updated details.',true);$('request-open').disabled=true;$('request-copy').disabled=true;}
