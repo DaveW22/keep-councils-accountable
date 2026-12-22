@@ -116,6 +116,19 @@ html{scroll-padding-top:90px}
 .hero .search-row{gap:8px;padding-left:10px}
 .hero .search-button{padding-inline:12px}
 }
+
+.tool-entry-section{padding-block:40px}
+.tool-entry-section h2{font-size:clamp(1.7rem,3vw,2.2rem)}
+.tool-entry-section .section-head{margin-bottom:22px}
+.tool-entry-grid{gap:18px}
+.tool-entry{padding:24px;gap:12px;border-radius:12px;box-shadow:var(--shadow)}
+.entry-icon{display:grid;place-items:center;width:44px;height:44px;background:var(--slate);color:var(--navy);border-radius:9px;font-size:1.6rem;font-weight:700;line-height:1}
+.tool-entry h3{font-size:1.25rem;line-height:1.3;letter-spacing:-.02em}
+.tool-entry p{font-size:1rem;line-height:1.6}
+.tool-entry a{display:inline-flex;align-items:center;min-height:44px;padding-block:8px}
+.tool-entry a.primary{padding-inline:18px}
+@media(max-width:850px){.tool-entry-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.tool-entry{padding:18px}}
+@media(max-width:650px){.tool-entry-section{padding-block:32px}.tool-entry-grid{grid-template-columns:1fr;gap:14px}.tool-entry{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:14px;row-gap:6px;align-items:start;padding:18px}.entry-icon{grid-row:1/4}.tool-entry h3,.tool-entry p,.tool-entry a{grid-column:2}.tool-entry a{justify-self:start;margin-top:4px}}
 </style>
 <script>document.addEventListener("DOMContentLoaded",()=>{const menu=document.querySelector(".home-menu");if(!menu)return;menu.addEventListener("click",e=>{if(e.target.closest("a"))menu.open=false;});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&menu.open){menu.open=false;menu.querySelector("summary").focus();}});});</script>
 </head>
@@ -142,21 +155,8 @@ html{scroll-padding-top:90px}
 </div>
 </div></section>
 <div class="trust"><div class="container trust-grid"><span><i aria-hidden="true">✓</i> Free to use</span><span><i aria-hidden="true">✓</i> Independent and non-partisan</span><span><i aria-hidden="true">✓</i> No account needed</span></div></div>
-<section class="tool-entry-section" aria-labelledby="tools-heading"><div class="container"><div class="section-head"><div><h2 id="tools-heading">How can we help?</h2></div></div><div class="tool-entry-grid"><article class="tool-entry"><h3>Find a template</h3><p>Use a reviewed, reusable request for a specific topic.</p><a href="#requests">Explore templates →</a></article><article class="tool-entry"><h3>Create your own request</h3><p>Build a tailored FOI or subject access request for an organisation.</p><a class="primary" href="/request-builder/">Create a request →</a></article><article class="tool-entry"><h3>Share a template</h3><p>Help others by suggesting a reusable request for manual review.</p><a href="/submit-template/">Suggest a template →</a></article></div></div></section>
-<section id="install-section" class="install-section" aria-label="Add Britain Asks to your home screen">
-<div class="container">
-<details class="install-card" id="install-card">
-<summary><img src="icons/icon-180.png" width="40" height="40" alt=""><span class="install-summary-text"><strong>Add to Home Screen</strong><span>Keep Britain Asks one tap away.</span></span><span class="install-chevron" aria-hidden="true"></span></summary>
-<div class="install-content">
-<button type="button" class="primary" id="install-now" hidden>Install Britain Asks</button>
-<p id="install-status" class="status" role="status" aria-live="polite"></p>
-<div class="install-platforms">
-<div><h3>iPhone or iPad</h3><ol><li>Open Britain Asks in Safari and tap Share (or Page Menu, then Share).</li><li>Choose Add to Home Screen. If offered, turn on Open as Web App.</li><li>Tap Add.</li></ol></div>
-<div><h3>Android</h3><ol><li>Open Britain Asks in Chrome and tap the three-dot menu.</li><li>Choose Install app, Add to Home screen or Install and create shortcut.</li><li>Follow the on-screen instructions.</li></ol></div>
-<div><h3>Desktop</h3><p>In supported browsers, look for the install icon in the address bar or the browser’s install option.</p></div>
-</div><p class="hint">If you opened this page inside a social media app, open it in Safari or Chrome first. No app store or account required.</p>
-</div></details>
-</div></section>
+<section class="tool-entry-section" aria-labelledby="tools-heading"><div class="container"><div class="section-head"><div><h2 id="tools-heading">How can we help?</h2><p>Choose the option that best suits what you want to find out.</p></div></div><div class="tool-entry-grid"><article class="tool-entry"><span class="entry-icon" aria-hidden="true">▤</span><h3>Find a template</h3><p>Use a reviewed, reusable request for a specific topic.</p><a href="#requests">Explore templates →</a></article><article class="tool-entry"><span class="entry-icon" aria-hidden="true">✎</span><h3>Create your own request</h3><p>Build a tailored FOI or subject access request for an organisation.</p><a class="primary" href="/request-builder/">Create a request →</a></article><article class="tool-entry"><span class="entry-icon" aria-hidden="true">+</span><h3>Share a template</h3><p>Help others by suggesting a reusable request for manual review.</p><a href="/submit-template/">Suggest a template →</a></article></div></div></section>
+
 <section class="section container" id="requests">
 <div class="section-head"><div><h2>Template library</h2><p>Find a request, personalise it and send it yourself.</p></div><div class="filter-wrap"><label for="category-filter">Filter by category</label><select id="category-filter"><option value="">All categories</option></select></div></div>
 <div class="result-bar"><p id="search-results" role="status" aria-live="polite"></p><button id="clear-search" type="button" class="text-button" hidden>Clear filters</button></div>
@@ -199,6 +199,20 @@ html{scroll-padding-top:90px}
 <div><h2>About Britain Asks</h2><p>Britain Asks is an independent, non-partisan civic information project. Our aim is to make public information easier to access, understand and use.</p><p>We are not affiliated with a government department, local authority or political party. We believe in transparency, accessibility and evidence-led information.</p><p>Our library starts with council tax and public spending. You can also create your own FOI or subject access request, or suggest a reusable template for manual review. We remove identifying details and use placeholders before publishing approved submissions.</p><p>We link to official sources and identify the scope and author of each template. Requests should be specific, relevant to your information needs and reviewed before sending. To suggest a correction, <a href="mailto:britainasks@gmail.com">contact Britain Asks</a>.</p></div>
 <div class="faq"><h3>Frequently asked questions</h3><details><summary>Which parts of the UK are supported?</summary><p>The first council tax template is designed for England and Wales. Scotland has separate FOI legislation, and Northern Ireland has domestic rates rather than council tax. Check the appropriate local guidance before sending a request.</p></details><details><summary>How are FOI email addresses found?</summary><p>We provide a limited directory of contact details from council sources, with links to check them. If no matching contact is listed, the email field stays blank. Confirm that any address is still correct before sending.</p></details><details><summary>What happens to my personal information?</summary><p>We do not collect or store the personal details you enter into this application. Your inputs exist only in the current browser page. The optional postcode lookup sends your postcode to Postcodes.io. Hosting and lookup providers may retain standard operational logs. If you voluntarily email a template suggestion, our inbox receives your sender address and message for editorial review; this is not anonymous. Do not send personal or sensitive information in submissions.</p></details><details><summary>Who wrote the original letter?</summary><p>The council tax letter is credited to Ellie Grey. This site provides a reusable, editable version of that letter.</p></details></div>
 </section>
+<section id="install-section" class="install-section" aria-label="Add Britain Asks to your home screen">
+<div class="container">
+<details class="install-card" id="install-card">
+<summary><img src="icons/icon-180.png" width="40" height="40" alt=""><span class="install-summary-text"><strong>Add to Home Screen</strong><span>Keep Britain Asks one tap away.</span></span><span class="install-chevron" aria-hidden="true"></span></summary>
+<div class="install-content">
+<button type="button" class="primary" id="install-now" hidden>Install Britain Asks</button>
+<p id="install-status" class="status" role="status" aria-live="polite"></p>
+<div class="install-platforms">
+<div><h3>iPhone or iPad</h3><ol><li>Open Britain Asks in Safari and tap Share (or Page Menu, then Share).</li><li>Choose Add to Home Screen. If offered, turn on Open as Web App.</li><li>Tap Add.</li></ol></div>
+<div><h3>Android</h3><ol><li>Open Britain Asks in Chrome and tap the three-dot menu.</li><li>Choose Install app, Add to Home screen or Install and create shortcut.</li><li>Follow the on-screen instructions.</li></ol></div>
+<div><h3>Desktop</h3><p>In supported browsers, look for the install icon in the address bar or the browser’s install option.</p></div>
+</div><p class="hint">If you opened this page inside a social media app, open it in Safari or Chrome first. No app store or account required.</p>
+</div></details>
+</div></section>
 </main>
 <footer><div class="container footer-inner">
 <div class="footer-info"><a href="#home" class="footer-brand">Britain Asks<span>.</span></a><p>Transparency starts with a question.</p><p class="footer-small">Independent. Non-partisan. Free to use.</p></div>
