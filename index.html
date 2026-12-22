@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123c44">
+<meta name="description" content="Free, independent tools to understand local government spending and create a personalised Freedom of Information request.">
+<title>Keep Councils Accountable — Know where your money goes</title>
+<link rel="stylesheet" href="styles.css">
+<script defer src="data.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="topbar"><div class="container topbar-inner">
+<a href="#home" class="brand" aria-label="Keep Councils Accountable home"><span class="mark" aria-hidden="true"><span></span><span></span><span></span></span><span>Keep Councils<br><strong>Accountable</strong></span></a>
+<nav aria-label="Main navigation"><a href="#requests">Request library</a><a href="#guide">How it works</a><a href="#about">About</a></nav>
+<a class="button header-button" href="#builder">Start a request</a>
+</div></header>
+<main id="main">
+<section class="hero" id="home"><div class="container hero-grid">
+<div><p class="eyebrow">Independent civic information</p><h1>Public money.<br><em>Public answers.</em></h1><p class="hero-copy">Make informed requests for information about your local council and how public money is used.</p><div class="hero-actions"><a class="button primary" href="#builder">Create your FOI request</a><a class="plain-link" href="#requests">Explore the request library</a></div></div>
+<div class="hero-art" aria-hidden="true"><div class="paper-stack back"></div><div class="paper-stack front"><div class="paper-top"><div class="paper-dot"></div><span>PUBLIC INFORMATION</span></div><div class="paper-title">A right to<br>ask questions.</div><div class="paper-line long"></div><div class="paper-line"></div><div class="paper-line short"></div><div class="paper-divider"></div><div class="paper-check"><span>✓</span> Freedom of Information</div><div class="paper-check"><span>✓</span> Local accountability</div></div><div class="seal">OPEN<br><strong>TO ALL</strong></div></div>
+</div></section>
+<div class="trust"><div class="container trust-grid"><span><i>✓</i> Free to use</span><span><i>✓</i> No account needed</span><span><i>✓</i> Drafts stay on your device</span></div></div>
+<section class="section container" id="requests"><div class="section-head"><div><p class="eyebrow teal">Request library</p><h2>Choose what to ask about</h2></div><p>Ready-to-personalise templates covering local government topics. Select a request to get started.</p></div>
+<div id="category-list" class="category-grid" aria-label="Available request categories"></div>
+</section>
+<section class="builder-section" id="builder"><div class="container">
+<div class="section-head builder-head"><div><p class="eyebrow teal">Request builder</p><h2 id="builder-title">Council tax and public spending</h2></div><p>Find your council, personalise your message and review it before sending. Nothing is sent automatically.</p></div>
+<div class="builder-grid">
+<div class="panel details">
+<div class="panel-heading"><h3>Council &amp; sender</h3><p>Only your council name and full name are required.</p></div>
+<div class="lookup">
+<h4>Find your council</h4>
+<form id="postcode-form"><label for="postcode">Postcode <span class="optional">(optional)</span></label><div class="lookup-line"><input id="postcode" autocomplete="off" autocapitalize="characters" placeholder="e.g. SW1A 2AA" maxlength="10" aria-describedby="privacy-lookup"><button id="lookup-button" class="primary" type="submit">Find council</button></div></form>
+<p class="hint" id="privacy-lookup">Your postcode is sent to <a href="https://postcodes.io/" target="_blank" rel="noopener noreferrer">Postcodes.io</a> only when you search. <a href="https://www.gov.uk/find-local-council" target="_blank" rel="noopener noreferrer">Official council finder</a>.</p>
+<p id="lookup-status" class="status" role="status" aria-live="polite"></p>
+<div id="contact" class="contact hidden"><span id="contact-text"></span><br><a id="contact-source" href="" target="_blank" rel="noopener noreferrer">Check the council's official FOI information</a></div>
+</div>
+<label for="council">Full council name</label><input id="council" placeholder="Enter or find your council" maxlength="150" autocomplete="off">
+<label for="sender">Your full name</label><input id="sender" placeholder="First name and surname" maxlength="150" autocomplete="off">
+<label for="recipient">Council FOI email <span class="optional">(optional)</span></label><input id="recipient" type="email" inputmode="email" placeholder="name@council.gov.uk" maxlength="254" autocomplete="off">
+<p class="hint">If no address is found, check your council's website. You can add it later in your mail app.</p>
+<div class="notice"><strong>Important</strong><p>This is a request for information, not a council tax appeal. It does not suspend your council tax obligations. Continue making the payments you owe. <a href="https://www.gov.uk/council-tax-appeals/appeal-a-bill" target="_blank" rel="noopener noreferrer">GOV.UK guidance</a>.</p></div>
+</div>
+<div class="panel email-panel"><div class="panel-heading preview-heading"><div><h3>Review your email</h3><p>Personalise the fields or edit the letter directly.</p></div><button class="text-button" id="restore" type="button">Restore original</button></div>
+<div class="subject-wrap"><label for="subject">Subject</label><input id="subject"></div>
+<label for="body">Message</label><textarea id="body" spellcheck="true" aria-describedby="preview-note"></textarea><p id="template-credit" class="hint"></p><p id="preview-note" class="hint">Changing the name fields rebuilds the original template. Edit the letter after entering your details.</p>
+<div class="actions"><button id="draft" type="button" class="primary">Open email draft</button><button id="copy" type="button" class="secondary">Copy message</button><button id="copy-subject" type="button" class="text-button">Copy subject</button></div>
+<p id="action-status" class="status" role="status" aria-live="polite"></p><p class="hint">Your email app may not support longer drafts. If it does not open or truncates the message, copy and paste it manually.</p>
+</div></div>
+</div></section>
+<section class="section container" id="guide"><div class="section-head"><div><p class="eyebrow teal">Your rights</p><h2>How it works</h2></div><p>An FOI request is a formal request for recorded information held by a public authority.</p></div>
+<div class="guide-grid"><article><span class="step-icon" aria-hidden="true">⌕</span><h3>Find the right authority</h3><p>Use your postcode, or the council named on your council tax bill. Check whether the information is already published.</p></article><article><span class="step-icon" aria-hidden="true">✎</span><h3>Review the request</h3><p>Use your real name and a contact address for a response. Make sure the wording and dates reflect the information you want.</p></article><article><span class="step-icon" aria-hidden="true">✓</span><h3>Send and keep a record</h3><p>Most requests under the Freedom of Information Act 2000 receive a response within 20 working days, subject to applicable exceptions.</p></article></div>
+<div class="resource-links"><a href="https://ico.org.uk/for-the-public/official-information/" target="_blank" rel="noopener noreferrer">Information Commissioner's Office — FOI guidance</a><a href="https://www.gov.uk/find-local-council" target="_blank" rel="noopener noreferrer">GOV.UK — Find your local council</a></div></section>
+<section class="about-section" id="about"><div class="container about-grid"><div><p class="eyebrow teal">About this project</p><h2>Transparency starts with a question.</h2><p>Keep Councils Accountable is an independent resource for residents who want to understand public spending and local decision-making. It is not affiliated with a local authority, political party or government body.</p></div><div class="faq"><details><summary>Where does the postcode lookup work?</summary><p>The current templates are designed for England and Wales. Scotland has separate FOI legislation, and Northern Ireland uses domestic rates rather than council tax. If a postcode straddles a boundary, check your bill to confirm the authority.</p></details><details><summary>How are FOI email addresses verified?</summary><p>Where available, the tool pre-fills an address found in an official council source and provides a link for you to check it. Coverage is being built; if there is no verified contact, the email field remains blank for you to enter manually.</p></details><details><summary>Does the website store my personal information?</summary><p>No personal details are stored by this application. Your inputs exist only in the current browser page. The optional lookup sends your postcode to Postcodes.io; hosting and lookup providers may retain standard operational logs.</p></details><details><summary>Who wrote the original letter?</summary><p>The council tax letter is credited to Ellie Grey. This site provides a reusable, editable version of that letter.</p></details></div></div></section>
+</main><footer><div class="container footer-inner"><a class="brand footer-brand" href="#home"><span class="mark" aria-hidden="true"><span></span><span></span><span></span></span><span>Keep Councils<br><strong>Accountable</strong></span></a><p>Independent. Free to use. Built for public information.</p><a href="#home">Back to top</a></div></footer>
+<noscript><p>JavaScript is required to generate and personalise requests.</p></noscript>
+</body></html>
