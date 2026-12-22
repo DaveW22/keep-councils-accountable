@@ -13,7 +13,7 @@ function readForm(){const row={};for(const key of fields){const el=$(key);row[ke
 function fill(row){
  active=row||null;$('edit-form').reset();$('slug').readOnly=Boolean(row?.published_commit);
  for(const key of fields){const el=$(key);if(checks.has(key))el.checked=Boolean(row?.[key]);else if(arrays.has(key))el.value=(row?.[key]||[]).join(', ');else el.value=row?.[key]|| (key==='status'?'draft':'')}
- $('editor-title').textContent=row?'Edit template':'New template';$('preview-pane').hidden=true;msg(row?.published_at?'Last published: '+new Date(row.published_at).toLocaleString('en-GB')+'. Saving changes does not alter the live version.':'',false,'editor-status');
+ $('delete-template').hidden=!row; $('editor-title').textContent=row?'Edit template':'New template';$('preview-pane').hidden=true;msg(row?.published_at?'Last published: '+new Date(row.published_at).toLocaleString('en-GB')+'. Saving changes does not alter the live version.':'',false,'editor-status');
 }
 function render(){
  const stat=[['Managed templates',rows.length],['Drafts',rows.filter(x=>x.status==='draft').length],['In review',rows.filter(x=>x.status==='review').length],['Previously published',rows.filter(x=>x.published_at).length]];
@@ -60,14 +60,25 @@ $('edit-form').onsubmit=e=>{e.preventDefault();run(async()=>{
  let q=active?db.from('cms_templates').update(row).eq('id',active.id).eq('updated_at',active.updated_at):db.from('cms_templates').insert(row);
  const {data,error}=await q.select('*').maybeSingle();if(error)throw error;if(!data)throw Error('This draft has changed in another session. Reload before editing.');
  await load();fill(data);
- if(data.status==='draft'||data.status==='review'){
+ if(data.status!=='approved'){
   msg('Removing any public version…',false,'editor-status');
   const {data:result,error:removeError}=await db.functions.invoke('publish-template',{body:{id:data.id,updated_at:data.updated_at,action:'unpublish'}});
-  if(removeError){msg('Saved privately, but public removal failed. Save again to retry.',true,'editor-status');throw Error('Public removal not confirmed. The previous version may still be visible.')}
+  if(removeError||!result?.commit||result.warning){msg('Saved privately, but public removal failed. Save again to retry.',true,'editor-status');throw Error('Public removal not confirmed. The previous version may still be visible.')}
   await load();fill(rows.find(r=>r.id===data.id));msg('Public removal committed. Pages may take several minutes to deploy. '+(result.warning||''),false,'editor-status');
  }else msg('Saved privately.',false,'editor-status');
  msg('');
  })};
+$('delete-template').onclick=()=>run(async()=>{
+ if(!active||changed())throw Error('Save or discard your edits before deleting.');
+ const target=active;
+ if(!confirm('Permanently delete "'+target.title+'"? This removes the public version and the admin record. Public Git history may retain previous versions.'))return;
+ msg('Removing public version…',false,'editor-status');
+ const {data:result,error}=await db.functions.invoke('publish-template',{body:{id:target.id,updated_at:target.updated_at,action:'unpublish'}});
+ if(error||!result?.commit||result.warning)throw Error('Public removal or metadata update not confirmed. No database record deleted. Refresh and retry.');
+ const {data:deleted,error:deleteError}=await db.from('cms_templates').delete().eq('id',target.id).eq('updated_at',target.updated_at).is('published_commit',null).select('id').maybeSingle();
+ if(deleteError||!deleted)throw Error('Public removal committed, but database deletion failed. Refresh and retry.');
+ await load();fill(null);msg('Template deleted. Public removal may take several minutes to deploy.');
+});
 $('preview').onclick=()=>{const row=readForm();$('preview-title').textContent=row.title;$('preview-summary').textContent=row.summary;$('preview-subject').textContent='Subject: '+row.subject;$('preview-body').textContent=row.body;$('preview-pane').hidden=false;$('preview-pane').scrollIntoView({block:'start'})};
 $('publish').onclick=()=>run(async()=>{
  if(!active||changed())throw Error('Save your changes privately before publishing.');
