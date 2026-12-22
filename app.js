@@ -1,5 +1,10 @@
 
 'use strict';
+const analyticsConfig={"url":"https://dgpluyobqabwhtyauhkw.supabase.co","key":"sb_publishable_6wt8M3sYay17ChcCxwa4ig_lb-2VnYv"};
+const analyticsEvents=new Set(['page_view','template_select','template_copy','email_draft','search_found','search_empty']);
+function analyticsEvent(event,topic='general'){if(!analyticsEvents.has(event)||navigator.globalPrivacyControl===true||navigator.doNotTrack==='1')return;fetch(analyticsConfig.url+'/rest/v1/ba_analytics_events',{method:'POST',headers:{apikey:analyticsConfig.key,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({event,topic}),credentials:'omit',referrerPolicy:'no-referrer',keepalive:true}).catch(()=>{});}
+function analyticsTopic(q){const terms=[['council_tax',/\bcouncil tax\b/i],['cctv',/\bcctv\b/i],['roads',/\b(potholes?|road repairs?)\b/i],['health',/\b(medical records|health records)\b/i],['employment',/\b(employer|employment|workplace)\b/i],['education',/\b(school|education)\b/i],['policing',/\bpolice\b/i],['sar',/\b(sar|subject access request)\b/i],['foi',/\b(foi|freedom of information)\b/i]];return terms.find(([,pattern])=>pattern.test(q))?.[0]||'unclassified';}
+analyticsEvent('page_view');
 const $=id=>document.getElementById(id);
 const council=$('council'),sender=$('sender'),recipient=$('recipient'),body=$('body'),subject=$('subject'),postcode=$('postcode');
 const templates=[...window.KCA_TEMPLATES,...(window.BA_COMMUNITY_TEMPLATES||[])];
@@ -62,13 +67,14 @@ function selectTemplate(id){
 }
 function openTemplate(id,{navigate=true}={}){
  if(!selectTemplate(id))return false;
+ if(navigate)analyticsEvent('template_select',analyticsTopic(current.title));
  $('builder').hidden=false;
  if(navigate){const url=new URL(location.href);url.searchParams.set('template',id);url.hash='builder';history.replaceState(null,'',url);$('builder').scrollIntoView({block:'start'});$('builder-title').focus({preventScroll:true});}
  return true;
 }
 function clearSearch(){searchInput.value='';filter.value='';renderCategories();searchInput.focus({preventScroll:true})}
 searchInput.addEventListener('input',renderCategories);filter.addEventListener('change',renderCategories);
-$('search-form').addEventListener('submit',event=>{event.preventDefault();renderCategories();$('requests').scrollIntoView({block:'start'})});
+$('search-form').addEventListener('submit',event=>{event.preventDefault();renderCategories();if(searchInput.value.trim())analyticsEvent(templates.some(t=>matches(t,searchInput.value))?'search_found':'search_empty',analyticsTopic(searchInput.value));$('requests').scrollIntoView({block:'start'})});
 $('clear-search').addEventListener('click',clearSearch);$('reset-search').addEventListener('click',clearSearch);
 renderCategories();selectTemplate(current.id);
  // Revalidate community content without reloading or discarding request edits.
@@ -139,6 +145,6 @@ if(!body.value.trim()||!subject.value.trim()){$('action-status').textContent='Pl
 return true;
 }
 async function copyText(value){try{await navigator.clipboard.writeText(value);return true}catch{const item=document.createElement('textarea');item.value=value;item.style.position='fixed';item.style.opacity='0';document.body.append(item);item.select();let copied=false;try{copied=document.execCommand('copy')}catch{}item.remove();return copied}}
-$('copy').addEventListener('click',async()=>{if(!validate())return;const ok=await copyText(body.value);$('action-status').textContent=ok?'Email message copied. Paste it into your email app.':'Copy was blocked by your browser. Select the message and copy it manually.';if(!ok){body.focus();body.select();}});
+$('copy').addEventListener('click',async()=>{if(!validate())return;const ok=await copyText(body.value);if(ok)analyticsEvent('template_copy',analyticsTopic(current.title));$('action-status').textContent=ok?'Email message copied. Paste it into your email app.':'Copy was blocked by your browser. Select the message and copy it manually.';if(!ok){body.focus();body.select();}});
 $('copy-subject').addEventListener('click',async()=>{$('action-status').textContent=await copyText(subject.value)?'Subject copied.':'Copy was blocked. Select and copy the subject manually.';});
-$('draft').addEventListener('click',()=>{if(!validate())return;if(recipient.value.trim()&&!recipient.checkValidity()){$('action-status').textContent='Enter a valid email address or leave the recipient blank.';recipient.focus();return}const address=encodeURIComponent(recipient.value.trim()).replace(/%40/g,'@');const mail='mailto:'+address+'?subject='+encodeURIComponent(subject.value)+'&body='+encodeURIComponent(body.value.replace(/\r?\n/g,'\r\n'));$('action-status').textContent='Opening your email app. Review the complete message and recipient before sending.';window.location.href=mail;});
+$('draft').addEventListener('click',()=>{if(!validate())return;if(recipient.value.trim()&&!recipient.checkValidity()){$('action-status').textContent='Enter a valid email address or leave the recipient blank.';recipient.focus();return}const address=encodeURIComponent(recipient.value.trim()).replace(/%40/g,'@');const mail='mailto:'+address+'?subject='+encodeURIComponent(subject.value)+'&body='+encodeURIComponent(body.value.replace(/\r?\n/g,'\r\n'));$('action-status').textContent='Opening your email app. Review the complete message and recipient before sending.';analyticsEvent('email_draft',analyticsTopic(current.title));window.location.href=mail;});
