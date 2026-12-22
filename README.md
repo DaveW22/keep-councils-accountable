@@ -16,3 +16,6 @@ No analytics, storage, authentication, or backend. Search and drafts run locally
 
 ## Branding
 Navy #19263E and amber #F4B74A. The header uses a resized, approved integrated B wordmark. Hero imagery is separately generated, unbranded, and embedded in the stylesheet for static hosting. Do not regenerate approved logos within artwork. Social links: Facebook, Instagram, X and Bluesky. TikTok deliberately omitted until the account is secured.
+
+## Discovery and publishing
+The homepage, council tax template page and FOI guide are crawlable HTML with canonical HTTPS URLs, Open Graph / X sharing metadata and JSON-LD. New resources should have a dedicated readable page, a crawlable internal link, unique title/description, source links, scope and attribution, and a sitemap entry. Keep the original council tax letter on its resource page in sync with data.js without editing original wording. The builder query URLs canonicalise to the homepage; the dedicated resource pages are the public search/share URLs. No tracking code is included. Submit sitemap.xml to Google Search Console and Bing Webmaster Tools after verifying the site. Keep structured data limited to facts on the pages.

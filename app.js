@@ -32,7 +32,7 @@ function renderCategories(){
   const button=document.createElement('button');button.type='button';button.className='primary';button.textContent='Use this template →';button.setAttribute('aria-label','Use template: '+t.title);
   button.addEventListener('click',()=>openTemplate(t.id));
   const scope=document.createElement('span');scope.className='scope';scope.textContent=t.scope||'';
-  footer.append(button,scope);content.append(label,h,desc,topics,footer);card.append(content);grid.append(card);
+  footer.append(button,scope);content.append(label,h,desc,topics,footer);if(t.id==='council-tax'){const detail=document.createElement('a');detail.href='templates/council-tax-foi/';detail.className='resource-detail';detail.textContent='Read the full template and guidance →';content.append(detail);}card.append(content);grid.append(card);
  }
 }
 function personalisedBody(){
