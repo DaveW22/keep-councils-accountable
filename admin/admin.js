@@ -59,7 +59,14 @@ $('edit-form').onsubmit=e=>{e.preventDefault();run(async()=>{
  row.updated_at=new Date().toISOString();
  let q=active?db.from('cms_templates').update(row).eq('id',active.id).eq('updated_at',active.updated_at):db.from('cms_templates').insert(row);
  const {data,error}=await q.select('*').maybeSingle();if(error)throw error;if(!data)throw Error('This draft has changed in another session. Reload before editing.');
- await load();fill(data);msg('Saved privately.',false,'editor-status');msg('');
+ await load();fill(data);
+ if(data.status==='draft'||data.status==='review'){
+  msg('Removing any public version…',false,'editor-status');
+  const {data:result,error:removeError}=await db.functions.invoke('publish-template',{body:{id:data.id,updated_at:data.updated_at,action:'unpublish'}});
+  if(removeError){msg('Saved privately, but public removal failed. Save again to retry.',true,'editor-status');throw Error('Public removal not confirmed. The previous version may still be visible.')}
+  await load();fill(rows.find(r=>r.id===data.id));msg('Public removal committed. Pages may take several minutes to deploy. '+(result.warning||''),false,'editor-status');
+ }else msg('Saved privately.',false,'editor-status');
+ msg('');
  })};
 $('preview').onclick=()=>{const row=readForm();$('preview-title').textContent=row.title;$('preview-summary').textContent=row.summary;$('preview-subject').textContent='Subject: '+row.subject;$('preview-body').textContent=row.body;$('preview-pane').hidden=false;$('preview-pane').scrollIntoView({block:'start'})};
 $('publish').onclick=()=>run(async()=>{
