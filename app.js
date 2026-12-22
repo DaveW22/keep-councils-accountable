@@ -9,14 +9,15 @@ let initialised=false;
 const searchInput=$('template-search'), filter=$('category-filter');
 let categories=[...new Set(templates.map(t=>t.category))].sort();
 for(const name of categories){const option=document.createElement('option');option.value=name;option.textContent=name;filter.append(option);}
-function matches(t, query){
- const haystack=normalize([t.title,t.category,t.summary,t.scope,...(t.topics||[]),...(t.keywords||[]),'Freedom of Information FOI request template'].join(' '));
- return normalize(query).split(' ').filter(Boolean).every(term=>haystack.includes(term));
-}
+const searchAliases=[['sar','subject access request'],['foi','freedom of information'],['cctv','camera footage'],['potholes','pothole'],['medical records','health records'],['council tax','council spending']];
+function searchVariants(value){const q=normalize(value);const variants=[q];for(const [a,b] of searchAliases){if(q===a)variants.push(b);if(q===b)variants.push(a);}return variants;}
+function nearWord(a,b){if(a.length<5||Math.abs(a.length-b.length)>1)return false;let i=0,j=0,d=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;}else{if(++d>1)return false;if(a.length>=b.length)i++;if(b.length>=a.length)j++;}}return d+(a.length-i)+(b.length-j)<=1;}
+function searchScore(t,query){if(!query.trim())return 1;const title=normalize(t.title),topics=normalize((t.topics||[]).join(' ')),keywords=normalize((t.keywords||[]).join(' ')),category=normalize(t.category),summary=normalize([t.summary,t.scope,'freedom of information foi request template'].join(' '));const hay=[title,topics,keywords,category,summary].join(' '),words=hay.split(' ');let best=0;for(const q of searchVariants(query)){const terms=q.split(' ').filter(Boolean);if(!terms.length)continue;let score=0;for(const term of terms){const n=title.includes(term)?12:topics.includes(term)?9:keywords.includes(term)?7:category.includes(term)?5:summary.includes(term)?3:words.some(w=>nearWord(term,w))?1:0;if(!n){score=0;break;}score+=n;}if(score){score+=title===q?50:title.includes(q)?25:topics.includes(q)?15:0;best=Math.max(best,score);}}return best;}
+function matches(t,query){return searchScore(t,query)>0;}
 function renderCategories(){
  const grid=$('category-list');grid.replaceChildren();
  const query=searchInput.value.trim(),previous=filter.value;
- const matching=templates.filter(t=>matches(t,query));
+ const matching=templates.map(t=>({t,score:searchScore(t,query)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).map(x=>x.t);
  const counts=new Map();for(const t of matching)counts.set(t.category,(counts.get(t.category)||0)+1);
  const all=new Option('All categories ('+matching.length+')','');
  filter.replaceChildren(all,...[...counts.keys()].sort().map(name=>new Option(name+' ('+counts.get(name)+')',name)));
