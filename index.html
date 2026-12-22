@@ -80,7 +80,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Britain Asks">
 <link rel="stylesheet" href="styles.css?v=20261222-4">
-<script defer src="data.js?v=20261222-1"></script><script defer src="app.js?v=20261222-3"></script>
+<script defer src="data.js?v=20261222-1"></script><script defer src="community.js"></script><script defer src="app.js?v=20261222-4"></script>
 <script defer src="install.js?v=20261222-2"></script>
 </head>
 <body>
@@ -123,7 +123,7 @@
 <section class="section container" id="requests">
 <div class="section-head"><div><h2>Template library</h2><p>Find a request, personalise it and send it yourself.</p></div><div class="filter-wrap"><label for="category-filter">Filter by category</label><select id="category-filter"><option value="">All categories</option></select></div></div>
 <div class="result-bar"><p id="search-results" role="status" aria-live="polite"></p><button id="clear-search" type="button" class="text-button" hidden>Clear filters</button></div>
-<div id="category-list" class="category-grid" aria-label="Available templates"><article class="category-card"><div class="category-card-inner"><p class="category-name">Finance &amp; spending</p><h3>Council tax and public spending</h3><p>Request three years of council tax receipts, management pay, consultants, other expenditure and audit records.</p><div class="topics"><span class="topic">Council tax revenue</span><span class="topic">Public spending</span></div><div class="card-footer"><a class="primary" href="?template=council-tax#builder">Use this template →</a><span class="scope">England and Wales</span></div><a class="resource-detail" href="templates/council-tax-foi/">Read the full template and guidance →</a></div></article></div>
+<div id="category-list" class="category-grid" aria-label="Available templates"><article class="category-card"><div class="category-card-inner"><p class="category-name">Finance &amp; spending</p><h3>Council tax and public spending</h3><p>Request three years of council tax receipts, management pay, consultants, other expenditure and audit records.</p><div class="topics"><span class="topic">Council tax revenue</span><span class="topic">Public spending</span></div><div class="card-footer"><a class="primary" href="?template=council-tax#builder">Use this template →</a><span class="scope">England and Wales</span></div><a class="resource-detail" href="templates/council-tax-foi/">Read the full template and guidance →</a></div></article><!-- BA:PUBLIC_TEMPLATES_START --><!-- BA:PUBLIC_TEMPLATES_END --></div>
 <div id="empty-results" class="empty-state" hidden><h3>No matching templates</h3><p>Try a different keyword, clear your filters, or <a class="resource-detail" href="/request-builder/">create your own request</a>.</p><button id="reset-search" class="secondary" type="button">Show all templates</button></div>
 <noscript><p>JavaScript is needed to search and personalise templates. You can still read the full council tax FOI template using the link above.</p></noscript>
 </section>
@@ -132,7 +132,7 @@
 <div class="section-head builder-head"><div><p class="eyebrow">Freedom of Information template</p><h2 id="builder-title" tabindex="-1">Council tax and public spending</h2><p>Complete your details, review the wording and choose how to send it.</p></div></div>
 <div class="builder-grid">
 <div class="panel details">
-<div class="panel-heading"><h3>Your details</h3><p>Only your council name and full name are required.</p></div>
+<div class="panel-heading"><h3>Your details</h3><p>Only the organisation name and your full name are required.</p></div>
 <div class="lookup">
 <h4>Find your council</h4>
 <form id="postcode-form"><label for="postcode">Postcode <span class="optional">(optional)</span></label><div class="lookup-line"><input id="postcode" autocomplete="off" autocapitalize="characters" placeholder="e.g. SW1A 2AA" maxlength="10" aria-describedby="privacy-lookup"><button id="lookup-button" class="primary" type="submit">Find council</button></div></form>
@@ -143,7 +143,7 @@
 <label for="council">Full council name</label><input id="council" placeholder="Enter or find your council" maxlength="150" autocomplete="off">
 <label for="sender">Your full name</label><input id="sender" placeholder="First name and surname" maxlength="150" autocomplete="off">
 <label for="recipient">Council FOI email <span class="optional">(optional)</span></label><input id="recipient" type="email" inputmode="email" placeholder="name@council.gov.uk" maxlength="254" autocomplete="off">
-<p class="hint">If no address is found, check your council's website. You can add it later in your mail app.</p>
+<p class="hint">If no address is found, check the organisation's official website. You can add it later in your mail app.</p>
 <div class="notice" id="template-notice"><strong>Important: council tax payments</strong><p>This request is for information, not an appeal. It does not suspend your council tax obligations. Continue paying the amounts you owe. <a href="https://www.gov.uk/council-tax-appeals/appeal-a-bill" target="_blank" rel="noopener noreferrer">GOV.UK guidance</a>.</p></div>
 </div>
 <div class="panel email-panel"><div class="panel-heading preview-heading"><div><h3>Review your email</h3><p>Review and adapt the original author’s wording before sending.</p></div><button class="text-button" id="restore" type="button">Restore original</button></div>

@@ -2,7 +2,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const council=$('council'),sender=$('sender'),recipient=$('recipient'),body=$('body'),subject=$('subject'),postcode=$('postcode');
-const templates=window.KCA_TEMPLATES;
+const templates=[...window.KCA_TEMPLATES,...(window.BA_COMMUNITY_TEMPLATES||[])];
 const contactDirectory=window.KCA_CONTACTS;
 let current=templates[0], template=current.body, originalSubject=current.subject;
 let initialised=false;
@@ -32,11 +32,11 @@ function renderCategories(){
   const button=document.createElement('button');button.type='button';button.className='primary';button.textContent='Use this template →';button.setAttribute('aria-label','Use template: '+t.title);
   button.addEventListener('click',()=>openTemplate(t.id));
   const scope=document.createElement('span');scope.className='scope';scope.textContent=t.scope||'';
-  footer.append(button,scope);content.append(label,h,desc,topics,footer);if(t.id==='council-tax'){const detail=document.createElement('a');detail.href='templates/council-tax-foi/';detail.className='resource-detail';detail.textContent='Read the full template and guidance →';content.append(detail);}card.append(content);grid.append(card);
+  footer.append(button,scope);content.append(label,h,desc,topics,footer);if(t.id==='council-tax'||t.resourcePath){const detail=document.createElement('a');detail.href=t.resourcePath||'templates/council-tax-foi/';detail.className='resource-detail';detail.textContent='Read the full template and guidance →';content.append(detail);}card.append(content);grid.append(card);
  }
 }
 function personalisedBody(){
- return template.replaceAll('[Council Name Here]',()=>council.value.trim()||'[Council Name Here]').replaceAll('[Authority Name Here]',()=>council.value.trim()||'[Authority Name Here]').replaceAll('[Your Name Here]',()=>sender.value.trim()||'[Your Name Here]');
+ return template.replaceAll('[Council Name Here]',()=>council.value.trim()||'[Council Name Here]').replaceAll('[Authority Name Here]',()=>council.value.trim()||'[Authority Name Here]').replaceAll('[Organisation Name Here]',()=>council.value.trim()||'[Organisation Name Here]').replaceAll('[Your Name Here]',()=>sender.value.trim()||'[Your Name Here]');
 }
 function selectTemplate(id){
  const next=templates.find(t=>t.id===id);if(!next)return false;
@@ -46,7 +46,7 @@ function selectTemplate(id){
  $('builder-title').textContent=current.title;$('template-credit').textContent=[current.credit,current.scope].filter(Boolean).join(' · ');
  const isCouncil=current.lookupCouncil!==false;
  document.querySelector('.lookup').hidden=!isCouncil;
- document.querySelector('label[for="council"]').textContent=current.authorityLabel||'Full council name';
+ document.querySelector('label[for="council"]').textContent=current.authorityLabel||(isCouncil?'Full council name':'Public authority or organisation name');
  council.placeholder=isCouncil?'Enter or find your council':'Enter the full public authority name';
  const recipientLabel=document.querySelector('label[for="recipient"]');recipientLabel.firstChild.nodeValue=isCouncil?'Council FOI email ':'FOI email ';
  $('template-notice').hidden=current.id!=='council-tax';
@@ -97,7 +97,7 @@ if(contact)showContact(contact);
 }catch(error){status(error.name==='TimeoutError'||error.name==='AbortError'?'Lookup timed out. Please try again or enter your council manually.':error.message==='Failed to fetch'?'The postcode service could not be reached. Enter your council manually.':error.message,'error');}finally{button.disabled=false;button.textContent='Find council';}
 });
 function validate(){
-if(!council.value.trim()||!sender.value.trim()||body.value.includes('[Council Name Here]')||body.value.includes('[Authority Name Here]')||body.value.includes('[Your Name Here]')){$('action-status').textContent='Enter your council and full name before continuing.';(!council.value.trim()?council:!sender.value.trim()?sender:body).focus();return false;}
+if(!council.value.trim()||!sender.value.trim()||body.value.includes('[Council Name Here]')||body.value.includes('[Authority Name Here]')||body.value.includes('[Organisation Name Here]')||body.value.includes('[Your Name Here]')){$('action-status').textContent='Enter the public authority and your full name before continuing.';(!council.value.trim()?council:!sender.value.trim()?sender:body).focus();return false;}
 if(!body.value.trim()||!subject.value.trim()){$('action-status').textContent='Please include a subject and message.';return false;}
 return true;
 }
