@@ -2,3 +2,5 @@
 
 /* Mobile admin layout: keep controls and content within the viewport. */
 @media(max-width:760px){header,.heading,.section-heading{flex-wrap:wrap;gap:12px}.workspace,.workspace>*{min-width:0}.actions>button{flex:1 1 140px;min-height:44px}.header-actions button,.record{min-height:44px}input:not([type=checkbox]),select,textarea{min-width:0;max-width:100%}.stat{min-width:0;padding:12px;overflow-wrap:anywhere}.card{overflow-wrap:anywhere}.check input{width:22px;height:22px}.heading>*,.section-heading>*{min-width:0}}
+
+textarea{field-sizing:content;min-height:4.5em;max-height:65vh;overflow-y:auto}button.danger{color:#a12424;border-color:#a12424;background:white}
