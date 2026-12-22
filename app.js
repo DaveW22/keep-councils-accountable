@@ -64,6 +64,36 @@ searchInput.addEventListener('input',renderCategories);filter.addEventListener('
 $('search-form').addEventListener('submit',event=>{event.preventDefault();renderCategories();$('requests').scrollIntoView({block:'start'})});
 $('clear-search').addEventListener('click',clearSearch);$('reset-search').addEventListener('click',clearSearch);
 renderCategories();selectTemplate(current.id);
+ // Revalidate community content without reloading or discarding request edits.
+ let refreshingCommunity=false;
+ async function refreshCommunity(){
+  if(refreshingCommunity||document.visibilityState==='hidden')return;
+  refreshingCommunity=true;
+  try{
+   const response=await fetch(new URL('community.js',document.baseURI),{cache:'no-store',credentials:'same-origin'});
+   if(!response.ok)return;
+   const source=await response.text();
+   const match=source.match(/^\s*window\.BA_COMMUNITY_TEMPLATES\s*=\s*([\s\S]*?)\s*;?\s*$/);
+   if(!match)return;
+   const fresh=JSON.parse(match[1]);
+   if(!Array.isArray(fresh)||!fresh.every(t=>t&&typeof t.id==='string'&&typeof t.category==='string'&&typeof t.title==='string'&&typeof t.body==='string'))return;
+   if(JSON.stringify(fresh)===JSON.stringify(window.BA_COMMUNITY_TEMPLATES||[]))return;
+   window.BA_COMMUNITY_TEMPLATES=fresh;
+   templates.splice(0,templates.length,...window.KCA_TEMPLATES,...fresh);
+   const selected=filter.value;
+   categories=[...new Set(templates.map(t=>t.category))].sort();
+   for(const option of Array.from(filter.options)){if(option.value)option.remove();}
+   for(const name of categories){const option=document.createElement('option');option.value=name;option.textContent=name;filter.append(option);}
+   filter.value=categories.includes(selected)?selected:'';
+   renderCategories();
+  }catch(error){console.warn('Community template refresh unavailable',error);}
+  finally{refreshingCommunity=false;}
+ }
+ window.addEventListener('pageshow',refreshCommunity);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshCommunity();});
+ window.addEventListener('online',refreshCommunity);
+ refreshCommunity();
+
 const requested=new URL(location.href).searchParams.get('template');
 if(requested&&templates.some(t=>t.id===requested))openTemplate(requested,{navigate:false});
 else if(location.hash==='#builder')openTemplate(current.id,{navigate:false});
