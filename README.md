@@ -1,14 +1,18 @@
-# Keep Councils Accountable
+# Britain Asks
+Independent, non-partisan civic information project. Static site for GitHub Pages, with no backend, no account system, and no build step.
 
-Independent, static civic information website. No backend, dependencies, or build step.
+## Local preview
+Serve the repository root using a static HTTP server (for example `python3 -m http.server 8000`). Deploy via GitHub Pages from the main branch root.
 
-## Hosting
-Create a new **public** GitHub repository named `keep-councils-accountable`. Add the four website files (`index.html`, `styles.css`, `data.js`, `app.js`) to the root of the main branch. In **Settings → Pages**, choose **Deploy from a branch**, select **main / (root)**, and save. The Pages URL will be shown there.
+## Add a template
+Add an object to the `KCA_TEMPLATES` array in `data.js`:
+- Unique `id` (URL-friendly), `category`, `title`, `summary`, optional `topics` and `keywords`.
+- `subject`, `credit`, `scope`, and complete `body`.
+- Use `[Council Name Here]` or `[Authority Name Here]` plus `[Your Name Here]` in the body. For a non-council request set `lookupCouncil: false` and optionally `authorityLabel`.
+Search and category options are generated automatically. Share a direct builder link using `?template=your-template-id#builder`. Review each resource for scope, wording, attribution, and any necessary legal or privacy notes before publication. The council tax warning is only shown for the council-tax template.
 
-## Adding a request category
-Add a new object to `KCA_TEMPLATES` inside `data.js` with a unique id, category, title, summary, subject, scope, credit, topics and body. Insert [Council Name Here] and [Your Name Here] where appropriate. The library and request editor are data-driven. Update general legal and jurisdictional guidance when adding topics with differing requirements.
+## Privacy and contacts
+No analytics, storage, authentication, or backend. Search and drafts run locally in the browser; the optional postcode lookup submits the postcode only to Postcodes.io. Hosting and lookup providers may keep server logs. The existing council directory is limited; every pre-filled address should be checked against its official source.
 
-## Council contacts
-KCA_CONTACTS keys are normalised district names returned by Postcodes.io. Each entry contains an official council name, a verified FOI role email (or empty string for official form only), and the official source URL. Confirm addresses periodically; a missing entry never generates a guessed email.
-
-The optional postcode lookup sends the postcode directly to Postcodes.io. All other personalisation is client-side, with no tracking or storage added by the website. Nothing is automatically sent to any council.
+## Branding
+Navy #19263E and amber #F4B74A. The header uses a resized, approved integrated B wordmark. Hero imagery is separately generated, unbranded, and embedded in the stylesheet for static hosting. Do not regenerate approved logos within artwork. Social links: Facebook, Instagram, X and Bluesky. TikTok deliberately omitted until the account is secured.
