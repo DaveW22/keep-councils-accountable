@@ -1,0 +1,1 @@
+window.BA_COMMUNITY_TEMPLATES = [];
