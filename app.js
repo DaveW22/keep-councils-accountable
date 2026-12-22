@@ -6,31 +6,72 @@ const templates=window.KCA_TEMPLATES;
 const contactDirectory=window.KCA_CONTACTS;
 let current=templates[0], template=current.body, originalSubject=current.subject;
 let initialised=false;
-function renderCategories(){
-const grid=$('category-list');
-for(const t of templates){
- let card=document.createElement('article');card.className='category-card';
- let content=document.createElement('div');content.className='category-card-inner';
- let label=document.createElement('p');label.className='category-name';label.textContent=t.category;
- let h=document.createElement('h3');h.textContent=t.title;
- let desc=document.createElement('p');desc.textContent=t.summary;
- let topics=document.createElement('div');topics.className='topics';
- for(const topic of t.topics){let s=document.createElement('span');s.className='topic';s.textContent=topic;topics.append(s)}
- let button=document.createElement('button');button.type='button';button.className='primary';button.textContent='Use this template';
- button.addEventListener('click',()=>{selectTemplate(t.id);document.getElementById('builder').scrollIntoView();});
- content.append(label,h,desc,topics,button);card.append(content);grid.append(card);
-}}
-function selectTemplate(id){const next=templates.find(t=>t.id===id);if(!next)return;
- if(initialised && current.id===id)return;
- if(current.id!==id && body.value && !confirm('Switch to a different request template? Your existing message edits will be lost.'))return;
- current=next;template=current.body;originalSubject=current.subject;subject.value=originalSubject;$('builder-title').textContent=current.title;$('template-credit').textContent=current.credit+' · '+current.scope;personalise();initialised=true;
+const searchInput=$('template-search'), filter=$('category-filter');
+let categories=[...new Set(templates.map(t=>t.category))].sort();
+for(const name of categories){const option=document.createElement('option');option.value=name;option.textContent=name;filter.append(option);}
+function matches(t, query){
+ const haystack=normalize([t.title,t.category,t.summary,t.scope,...(t.topics||[]),...(t.keywords||[]),'Freedom of Information FOI request template'].join(' '));
+ return normalize(query).split(' ').filter(Boolean).every(term=>haystack.includes(term));
 }
+function renderCategories(){
+ const grid=$('category-list');grid.replaceChildren();
+ const query=searchInput.value.trim(),category=filter.value;
+ const results=templates.filter(t=>(!category||t.category===category)&&matches(t,query));
+ $('search-results').textContent=results.length+' '+(results.length===1?'template':'templates')+(query||category?' found':' available');
+ $('clear-search').hidden=!query&&!category;
+ $('empty-results').hidden=results.length!==0;
+ for(const t of results){
+  const card=document.createElement('article');card.className='category-card';
+  const content=document.createElement('div');content.className='category-card-inner';
+  const label=document.createElement('p');label.className='category-name';label.textContent=t.category;
+  const h=document.createElement('h3');h.textContent=t.title;
+  const desc=document.createElement('p');desc.textContent=t.summary;
+  const topics=document.createElement('div');topics.className='topics';
+  for(const topic of t.topics||[]){const tag=document.createElement('span');tag.className='topic';tag.textContent=topic;topics.append(tag)}
+  const footer=document.createElement('div');footer.className='card-footer';
+  const button=document.createElement('button');button.type='button';button.className='primary';button.textContent='Use this template →';button.setAttribute('aria-label','Use template: '+t.title);
+  button.addEventListener('click',()=>openTemplate(t.id));
+  const scope=document.createElement('span');scope.className='scope';scope.textContent=t.scope||'';
+  footer.append(button,scope);content.append(label,h,desc,topics,footer);card.append(content);grid.append(card);
+ }
+}
+function personalisedBody(){
+ return template.replaceAll('[Council Name Here]',()=>council.value.trim()||'[Council Name Here]').replaceAll('[Authority Name Here]',()=>council.value.trim()||'[Authority Name Here]').replaceAll('[Your Name Here]',()=>sender.value.trim()||'[Your Name Here]');
+}
+function selectTemplate(id){
+ const next=templates.find(t=>t.id===id);if(!next)return false;
+ if(initialised&&current.id===id)return true;
+ if(initialised&&((body.value!==personalisedBody())||subject.value!==originalSubject)&&!confirm('Switch templates? Your existing message edits will be lost.'))return false;
+ current=next;template=current.body;originalSubject=current.subject;subject.value=originalSubject;
+ $('builder-title').textContent=current.title;$('template-credit').textContent=[current.credit,current.scope].filter(Boolean).join(' · ');
+ const isCouncil=current.lookupCouncil!==false;
+ document.querySelector('.lookup').hidden=!isCouncil;
+ document.querySelector('label[for="council"]').textContent=current.authorityLabel||'Full council name';
+ council.placeholder=isCouncil?'Enter or find your council':'Enter the full public authority name';
+ const recipientLabel=document.querySelector('label[for="recipient"]');recipientLabel.firstChild.nodeValue=isCouncil?'Council FOI email ':'FOI email ';
+ $('template-notice').hidden=current.id!=='council-tax';
+ if(initialised){council.value='';recipient.value='';hideContact();$('lookup-status').textContent=''}
+ personalise();initialised=true;return true;
+}
+function openTemplate(id,{navigate=true}={}){
+ if(!selectTemplate(id))return false;
+ $('builder').hidden=false;
+ if(navigate){const url=new URL(location.href);url.searchParams.set('template',id);url.hash='builder';history.replaceState(null,'',url);$('builder').scrollIntoView({block:'start'});$('builder-title').focus({preventScroll:true});}
+ return true;
+}
+function clearSearch(){searchInput.value='';filter.value='';renderCategories();searchInput.focus({preventScroll:true})}
+searchInput.addEventListener('input',renderCategories);filter.addEventListener('change',renderCategories);
+$('search-form').addEventListener('submit',event=>{event.preventDefault();renderCategories();$('requests').scrollIntoView({block:'start'})});
+$('clear-search').addEventListener('click',clearSearch);$('reset-search').addEventListener('click',clearSearch);
 renderCategories();selectTemplate(current.id);
-function personalise(){body.value=template.replaceAll('[Council Name Here]',()=>council.value.trim()||'[Council Name Here]').replaceAll('[Your Name Here]',()=>sender.value.trim()||'[Your Name Here]');}
+const requested=new URL(location.href).searchParams.get('template');
+if(requested&&templates.some(t=>t.id===requested))openTemplate(requested,{navigate:false});
+else if(location.hash==='#builder')openTemplate(current.id,{navigate:false});
+function personalise(){body.value=personalisedBody();}
 function hideContact(){$('contact').classList.add('hidden');}
 council.addEventListener('input',()=>{recipient.value='';hideContact();$('lookup-status').textContent='';personalise();});
 sender.addEventListener('input',personalise);
-$('restore').addEventListener('click',()=>{if(body.value!==template && !confirm('Restore the original wording using your current details? Your edits will be lost.'))return;subject.value=originalSubject;personalise();});
+$('restore').addEventListener('click',()=>{if((body.value!==personalisedBody()||subject.value!==originalSubject) && !confirm('Restore the original wording using your current details? Your edits will be lost.'))return;subject.value=originalSubject;personalise();});
 function status(message,kind=''){$('lookup-status').className='status '+kind;$('lookup-status').textContent=message;}
 function normalize(value){return value.toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();}
 function formatName(name){if(/council$/i.test(name))return name;return name+' Council';}
@@ -56,7 +97,7 @@ if(contact)showContact(contact);
 }catch(error){status(error.name==='TimeoutError'||error.name==='AbortError'?'Lookup timed out. Please try again or enter your council manually.':error.message==='Failed to fetch'?'The postcode service could not be reached. Enter your council manually.':error.message,'error');}finally{button.disabled=false;button.textContent='Find council';}
 });
 function validate(){
-if(!council.value.trim()||!sender.value.trim()||body.value.includes('[Council Name Here]')||body.value.includes('[Your Name Here]')){$('action-status').textContent='Enter your council and full name before continuing.';(!council.value.trim()?council:!sender.value.trim()?sender:body).focus();return false;}
+if(!council.value.trim()||!sender.value.trim()||body.value.includes('[Council Name Here]')||body.value.includes('[Authority Name Here]')||body.value.includes('[Your Name Here]')){$('action-status').textContent='Enter your council and full name before continuing.';(!council.value.trim()?council:!sender.value.trim()?sender:body).focus();return false;}
 if(!body.value.trim()||!subject.value.trim()){$('action-status').textContent='Please include a subject and message.';return false;}
 return true;
 }
