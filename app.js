@@ -15,8 +15,14 @@ function matches(t, query){
 }
 function renderCategories(){
  const grid=$('category-list');grid.replaceChildren();
- const query=searchInput.value.trim(),category=filter.value;
- const results=templates.filter(t=>(!category||t.category===category)&&matches(t,query));
+ const query=searchInput.value.trim(),previous=filter.value;
+ const matching=templates.filter(t=>matches(t,query));
+ const counts=new Map();for(const t of matching)counts.set(t.category,(counts.get(t.category)||0)+1);
+ const all=new Option('All categories ('+matching.length+')','');
+ filter.replaceChildren(all,...[...counts.keys()].sort().map(name=>new Option(name+' ('+counts.get(name)+')',name)));
+ filter.value=counts.has(previous)?previous:'';
+ const category=filter.value;
+ const results=matching.filter(t=>!category||t.category===category);
  $('search-results').textContent=results.length+' '+(results.length===1?'template':'templates')+(query||category?' found':' available');
  $('clear-search').hidden=!query&&!category;
  $('empty-results').hidden=results.length!==0;
