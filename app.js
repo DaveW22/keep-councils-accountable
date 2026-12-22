@@ -70,12 +70,10 @@ renderCategories();selectTemplate(current.id);
   if(refreshingCommunity||document.visibilityState==='hidden')return;
   refreshingCommunity=true;
   try{
-   const response=await fetch(new URL('community.js',document.baseURI),{cache:'no-store',credentials:'same-origin'});
+   const url=new URL('/content/published.json',location.origin); url.searchParams.set('_refresh',String(Date.now()));
+   const response=await fetch(url,{cache:'no-store',credentials:'same-origin'});
    if(!response.ok)return;
-   const source=await response.text();
-   const match=source.match(/^\s*window\.BA_COMMUNITY_TEMPLATES\s*=\s*([\s\S]*?)\s*;?\s*$/);
-   if(!match)return;
-   const fresh=JSON.parse(match[1]);
+   const fresh=await response.json();
    if(!Array.isArray(fresh)||!fresh.every(t=>t&&typeof t.id==='string'&&typeof t.category==='string'&&typeof t.title==='string'&&typeof t.body==='string'))return;
    if(JSON.stringify(fresh)===JSON.stringify(window.BA_COMMUNITY_TEMPLATES||[]))return;
    window.BA_COMMUNITY_TEMPLATES=fresh;
@@ -92,6 +90,8 @@ renderCategories();selectTemplate(current.id);
  window.addEventListener('pageshow',refreshCommunity);
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshCommunity();});
  window.addEventListener('online',refreshCommunity);
+ window.addEventListener('focus',refreshCommunity);
+ setInterval(refreshCommunity,30000);
  refreshCommunity();
 
 const requested=new URL(location.href).searchParams.get('template');
