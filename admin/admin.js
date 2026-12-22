@@ -10,7 +10,7 @@ const fail=e=>msg(e?.message||'Something went wrong. Try again.',true);
 function pane(id){for(const name of ['login','mfa','dashboard'])$(name).hidden=name!==id;$('signout').hidden=id==='login'}
 function showAdminView(view){if(!$('admin-nav'))return;for(const el of document.querySelectorAll('[data-admin-view]'))el.hidden=el.dataset.adminView!==view;for(const el of document.querySelectorAll('[data-admin-target]')){if(el.dataset.adminTarget===view)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');}if(view==='templates')requestAnimationFrame(resizeEditors);}
 for(const el of document.querySelectorAll('[data-admin-target]'))el.addEventListener('click',()=>{showAdminView(el.dataset.adminTarget);window.scrollTo({top:0,behavior:'instant'});});
-function clearPrivate(){rows=[];active=null;factorId=null;if($('overview-stats'))$('overview-stats').replaceChildren();$('list').replaceChildren();$('stats').replaceChildren();$('edit-form').reset();$('preview-pane').hidden=true;$('preview-body').textContent='';$('enrollment').hidden=true;$('qr').removeAttribute('src');$('secret').textContent='';$('otp').value=''}
+function clearPrivate(){analyticsGeneration++;for(const id of ['overview-analytics','analytics-stats','overview-topics','analytics-topics'])$(id)?.replaceChildren();rows=[];active=null;factorId=null;if($('overview-stats'))$('overview-stats').replaceChildren();$('list').replaceChildren();$('stats').replaceChildren();$('edit-form').reset();$('preview-pane').hidden=true;$('preview-body').textContent='';$('enrollment').hidden=true;$('qr').removeAttribute('src');$('secret').textContent='';$('otp').value=''}
 function readForm(){const row={};for(const key of fields){const el=$(key);row[key]=checks.has(key)?el.checked:arrays.has(key)?[...new Set(el.value.split(',').map(v=>v.trim()).filter(Boolean))]:el.value.trim()}return row}
 function resizeEditors(){if(CSS.supports('field-sizing','content'))return;for(const el of document.querySelectorAll('#edit-form textarea')){el.style.height='auto';el.style.height=Math.min(Math.max(el.scrollHeight+2,72),window.innerHeight*.65)+'px';}}
 for(const el of document.querySelectorAll('#edit-form textarea'))el.addEventListener('input',resizeEditors);
@@ -33,6 +33,27 @@ function render(){
  $('categories').replaceChildren(...[...categories].sort().map(c=>{const e=document.createElement('option');e.value=c;return e}));
 }
 function changed(){const current=readForm();if(!active)return Object.keys(current).some(k=>k!=='status'&&(Array.isArray(current[k])?current[k].length:Boolean(current[k])));return fields.some(k=>JSON.stringify(current[k])!==JSON.stringify(active[k]))}
+let analyticsGeneration=0;
+async function loadAnalytics(){
+ const generation=++analyticsGeneration;
+ const since=new Date(Date.now()-29*86400000).toISOString().slice(0,10);
+ const events=['page_view','template_select','template_copy','email_draft','search_found','search_empty'];
+ const topics=['council_tax','foi','sar','cctv','roads','health','employment','education','policing','unclassified'];
+ const labels=['Council tax','Freedom of information','Subject access requests','CCTV','Roads','Health','Employment','Education','Policing','Unclassified'];
+ for(const id of ['overview-analytics-status','analytics-status'])$(id).textContent='Loading activity…';
+ try{
+ const count=async(event,topic)=>{let q=db.from('ba_analytics_events').select('event',{count:'exact',head:true}).gte('day',since).eq('event',event);if(topic)q=q.eq('topic',topic);const r=await q;if(r.error)throw r.error;return r.count||0;};
+ const values=await Promise.all(events.map(e=>count(e)));
+ const topicCounts=await Promise.all(topics.map(async(t,i)=>[labels[i],(await count('search_found',t))+(await count('search_empty',t))]));
+ if(generation!==analyticsGeneration)return;
+ const metrics=[['Page views',values[0]],['Template selections',values[1]],['Template copies',values[2]],['Email drafts opened',values[3]],['Searches',values[4]+values[5]],['Searches without results',values[5]]];
+ for(const [id,items] of [['overview-analytics',[metrics[0],metrics[4],metrics[2],metrics[5]]],['analytics-stats',metrics]])$(id).replaceChildren(...items.map(([label,value])=>{const d=document.createElement('div');d.className='stat';const n=document.createElement('strong');n.textContent=value;const l=document.createElement('span');l.textContent=label;d.append(n,l);return d;}));
+ for(const id of ['overview-analytics-status','analytics-status'])$(id).textContent=values.some(Boolean)?'Recorded activity · last 30 days':'No activity recorded yet.';
+ for(const id of ['overview-topics','analytics-topics']){const el=$(id);el.replaceChildren();const ranked=topicCounts.filter(x=>x[1]>=5&&x[0]!=='Unclassified').sort((a,b)=>b[1]-a[1]);if(!ranked.length){el.textContent='Not enough search activity to rank topics yet.';}else for(const [label,value] of ranked){const p=document.createElement('p');p.textContent=label+' · '+value+' searches';el.append(p);}}
+ }catch(e){if(generation!==analyticsGeneration)return;for(const id of ['overview-analytics-status','analytics-status'])$(id).textContent='Analytics unavailable. Try refreshing.';for(const id of ['overview-analytics','analytics-stats','overview-topics','analytics-topics'])$(id).replaceChildren();}
+}
+$('refresh-analytics').onclick=loadAnalytics;
+$('overview-new').onclick=()=>{showAdminView('templates');$('new').click();window.scrollTo(0,0);};
 async function load(){const {data,error}=await db.from('cms_templates').select('*').order('updated_at',{ascending:false});if(error)throw error;rows=data||[];render()}
 async function route(){
  const {data:{user},error}=await db.auth.getUser();
@@ -40,7 +61,7 @@ async function route(){
  const {data:member,error:membershipError}=await db.from('cms_admins').select('user_id').eq('user_id',user.id).maybeSingle();
  if(membershipError||!member){await db.auth.signOut();clearPrivate();pane('login');msg('This account is not an authorised Britain Asks editor.',true);return}
  const {data:aal,error:aalError}=await db.auth.mfa.getAuthenticatorAssuranceLevel();if(aalError)throw aalError;
- if(aal.currentLevel==='aal2'){await load();pane('dashboard');showAdminView('overview');requestAnimationFrame(resizeEditors);msg('');return}
+ if(aal.currentLevel==='aal2'){await load();pane('dashboard');showAdminView('overview');void loadAnalytics();requestAnimationFrame(resizeEditors);msg('');return}
  pane('mfa');const {data:factors,error:factorsError}=await db.auth.mfa.listFactors();if(factorsError)throw factorsError;
  const verified=factors.totp.find(f=>f.status==='verified');
  if(verified){factorId=verified.id;$('enrollment').hidden=true;$('mfa-message').textContent='Enter the six-digit code from your authenticator app.'}
