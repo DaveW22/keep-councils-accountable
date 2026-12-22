@@ -14,8 +14,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Britain Asks">
-<link rel="stylesheet" href="styles.css?v=20261222-1">
+<link rel="stylesheet" href="styles.css?v=20261222-2">
 <script defer src="data.js?v=20261222-1"></script><script defer src="app.js?v=20261222-1"></script>
+<script defer src="install.js?v=20261222-2"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -39,6 +40,20 @@
 </div>
 </div></section>
 <div class="trust"><div class="container trust-grid"><span><i aria-hidden="true">✓</i> Free to use</span><span><i aria-hidden="true">✓</i> Independent and non-partisan</span><span><i aria-hidden="true">✓</i> No account needed</span></div></div>
+<section id="install-section" class="install-section" aria-label="Add Britain Asks to your home screen">
+<div class="container">
+<details class="install-card" id="install-card">
+<summary><img src="icons/icon-180.png" width="40" height="40" alt=""><span class="install-summary-text"><strong>Add to Home Screen</strong><span>Keep Britain Asks one tap away.</span></span><span class="install-chevron" aria-hidden="true"></span></summary>
+<div class="install-content">
+<button type="button" class="primary" id="install-now" hidden>Install Britain Asks</button>
+<p id="install-status" class="status" role="status" aria-live="polite"></p>
+<div class="install-platforms">
+<div><h3>iPhone or iPad</h3><ol><li>Open Britain Asks in Safari and tap Share (or Page Menu, then Share).</li><li>Choose Add to Home Screen. If offered, turn on Open as Web App.</li><li>Tap Add.</li></ol></div>
+<div><h3>Android</h3><ol><li>Open Britain Asks in Chrome and tap the three-dot menu.</li><li>Choose Install app, Add to Home screen or Install and create shortcut.</li><li>Follow the on-screen instructions.</li></ol></div>
+<div><h3>Desktop</h3><p>In supported browsers, look for the install icon in the address bar or the browser’s install option.</p></div>
+</div><p class="hint">If you opened this page inside a social media app, open it in Safari or Chrome first. No app store or account required.</p>
+</div></details>
+</div></section>
 <section class="section container" id="requests">
 <div class="section-head"><div><h2>Template library</h2><p>Find a request, personalise it and send it yourself.</p></div><div class="filter-wrap"><label for="category-filter">Filter by category</label><select id="category-filter"><option value="">All categories</option></select></div></div>
 <div class="result-bar"><p id="search-results" role="status" aria-live="polite"></p><button id="clear-search" type="button" class="text-button" hidden>Clear filters</button></div>
