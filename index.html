@@ -82,12 +82,49 @@
 <link rel="stylesheet" href="styles.css?v=20261222-4">
 <script defer src="data.js?v=20261222-1"></script><script defer src="community.js"></script><script defer src="app.js?v=20261222-5"></script>
 <script defer src="install.js?v=20261222-2"></script>
+<style>
+/* Homepage accessibility and responsive navigation */
+.home-menu{display:none}
+.home-topbar .topbar-inner>nav a,.home-topbar .header-button{min-height:44px;display:inline-flex;align-items:center}
+.hero{background:linear-gradient(90deg,#101d32 0%,#101d32f7 45%,#101d32b3 75%,#101d3266),var(--hero-image) center right/cover no-repeat}
+.hero-inner{padding-block:64px;min-height:420px}
+.hero h1{line-height:1.17;letter-spacing:-.035em;max-width:700px}
+.hero-copy{font-size:1.125rem;line-height:1.75;margin:24px 0 28px;max-width:590px}
+.hero .eyebrow{font-size:.875rem;margin-bottom:16px}
+.hero-hint{font-size:.95rem;line-height:1.6;margin-top:16px}
+.hero .search-row input{font-size:1rem;min-height:44px}
+.hero .search-button{min-height:44px;font-size:1rem}
+@media(max-width:1000px){
+.home-topbar .topbar-inner{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:nowrap;min-height:66px;height:auto;padding-block:12px}
+.home-topbar .topbar-inner>nav,.home-topbar .header-button{display:none}
+.home-topbar .brand{min-width:0;flex-shrink:1}
+.home-topbar .brand img{width:min(205px,100%)}
+.home-menu{display:block;flex:none}
+.home-menu summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:10px;border:1px solid var(--navy);border-radius:7px;padding:8px 14px;font-weight:700;list-style:none}
+.home-menu summary::-webkit-details-marker{display:none}
+.home-menu summary::after{content:"☰";font-size:1.2rem}
+.home-menu[open] summary::after{content:"×"}
+.home-topbar .home-menu nav{position:absolute;top:100%;left:0;right:0;width:100%;display:flex;flex-direction:column;align-items:stretch;gap:0;background:white;padding:8px 16px 16px;border-bottom:1px solid var(--line);box-shadow:var(--shadow);font-size:1rem;max-height:70vh;overflow:auto}
+.home-topbar .home-menu nav a{display:flex;align-items:center;min-height:48px;padding:8px 12px;border-bottom:1px solid var(--line)}
+html{scroll-padding-top:90px}
+}
+@media(max-width:600px){
+.hero{background:linear-gradient(90deg,#101d32f7,#101d32e8),var(--hero-image) center right/cover no-repeat}
+.hero-inner{padding-block:44px;min-height:0}
+.hero h1{font-size:clamp(2rem,8vw,2.8rem);line-height:1.2}
+.hero-copy{font-size:1.0625rem;line-height:1.75;margin:20px 0 24px}
+.hero .search-row{gap:8px;padding-left:10px}
+.hero .search-button{padding-inline:12px}
+}
+</style>
+<script>document.addEventListener("DOMContentLoaded",()=>{const menu=document.querySelector(".home-menu");if(!menu)return;menu.addEventListener("click",e=>{if(e.target.closest("a"))menu.open=false;});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&menu.open){menu.open=false;menu.querySelector("summary").focus();}});});</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="topbar"><div class="container topbar-inner">
+<header class="topbar home-topbar"><div class="container topbar-inner">
 <a href="#home" class="brand" aria-label="Britain Asks home"><img src="assets/brand-wordmark.png" width="235" height="38" alt="Britain Asks"></a>
 <nav aria-label="Main navigation"><a href="#requests">Templates</a><a href="/request-builder/">Create a request</a><a href="/submit-template/">Submit a template</a><a href="#about">About</a></nav>
+<details class="home-menu"><summary>Menu</summary><nav aria-label="Mobile navigation"><a href="#requests">Templates</a><a href="/request-builder/">Create a request</a><a href="/submit-template/">Submit a template</a><a href="#guide">How it works</a><a href="#about">About</a></nav></details>
 <a class="header-button" href="#requests">Find a template <span aria-hidden="true">↗</span></a>
 </div></header>
 <main id="main">
