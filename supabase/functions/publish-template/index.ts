@@ -36,15 +36,17 @@ Deno.serve(async req=>{
   const user=await userResponse.json();
   const membership=await fetch(api+"/rest/v1/cms_admins?select=user_id&user_id=eq."+encodeURIComponent(user.id),{headers:authHeaders});
   if(!membership.ok||!(await membership.json()).length)return reply(403,{error:"Administrator access required."});
-  const {id,updated_at}=await req.json();
+  const {id,updated_at,action="publish"}=await req.json();
+  if(action!=="publish"&&action!=="unpublish")return reply(400,{error:"Invalid publishing action."});
+  const removing=action==="unpublish";
   if(typeof id!=="string"||!/^[-a-f0-9]{36}$/.test(id)||typeof updated_at!=="string")return reply(400,{error:"Invalid template reference."});
   const rows=await fetch(api+"/rest/v1/cms_templates?select=*&id=eq."+encodeURIComponent(id),{headers:authHeaders});
   if(!rows.ok)return reply(403,{error:"Multi-factor administrator access required."});
   const [record]=await rows.json();
   if(!record)return reply(403,{error:"Multi-factor administrator access required, or template not found."});
   if(record.updated_at!==updated_at)return reply(409,{error:"The draft has changed. Reload it before publishing."});
-  if(record.status!=="approved"||!record.anonymised||!record.permission_confirmed||!record.accuracy_confirmed)return reply(400,{error:"All editorial checks and approval are required."});
-  let t:PublicTemplate;try{t=publicRow(record)}catch(e){return reply(400,{error:(e as Error).message})}
+  if(!removing&&(record.status!=="approved"||!record.anonymised||!record.permission_confirmed||!record.accuracy_confirmed))return reply(400,{error:"All editorial checks and approval are required."});
+  let t:PublicTemplate;try{t=removing?{id:"community-"+record.id,slug:record.slug} as PublicTemplate:publicRow(record)}catch(e){return reply(400,{error:(e as Error).message})}
   const token=Deno.env.get("GITHUB_PUBLISH_TOKEN");
   if(!token)return reply(503,{error:"GitHub publishing is not connected yet. Your approved draft remains private."});
   const gh=async(path:string,method="GET",body?:unknown)=>{
@@ -59,20 +61,23 @@ Deno.serve(async req=>{
   const published:PublicTemplate[]=JSON.parse(manifest);
   if(!Array.isArray(published))throw Error("Invalid published manifest.");
   const previous=published.find(x=>x.id===t.id);
-  if(previous&&previous.slug!==t.slug)return reply(409,{error:"A published template URL cannot be changed."});
-  if(published.some(x=>x.id!==t.id&&x.slug===t.slug))return reply(409,{error:"That public URL is already in use."});
-  const next=[...published.filter(x=>x.id!==t.id),t].sort((a,b)=>a.title.localeCompare(b.title));
+  if(!removing&&previous&&previous.slug!==t.slug)return reply(409,{error:"A published template URL cannot be changed."});
+  if(!removing&&published.some(x=>x.id!==t.id&&x.slug===t.slug))return reply(409,{error:"That public URL is already in use."});
+  const next=[...published.filter(x=>x.id!==t.id),...(removing?[]:[t])].sort((a,b)=>a.title.localeCompare(b.title));
   const marker=/<!-- BA:PUBLIC_TEMPLATES_START -->[\s\S]*?<!-- BA:PUBLIC_TEMPLATES_END -->/;
   if(!marker.test(home)||!sitemap.includes("</urlset>"))throw Error("Site publishing markers are missing.");
   const newHome=home.replace(marker,()=>`<!-- BA:PUBLIC_TEMPLATES_START -->${next.map(card).join("")}<!-- BA:PUBLIC_TEMPLATES_END -->`);
   const newSitemap=sitemap.replace(/\s*<url><loc>https:\/\/britainasks\.org\.uk\/templates\/community\/[^<]+<\/loc><\/url>/g,"").replace("</urlset>",()=>next.map(x=>"  <url><loc>"+origin+"/"+x.resourcePath+"</loc></url>\n").join("")+"</urlset>");
-  const files:Record<string,string>={"content/published.json":JSON.stringify(next,null,2)+"\n","community.js":"window.BA_COMMUNITY_TEMPLATES = "+jsonScript(next)+";\n","index.html":newHome,"sitemap.xml":newSitemap,[t.resourcePath+"index.html"]:page(t)};
-  const tree=await gh("/git/trees","POST",{base_tree:parent.tree.sha,tree:Object.entries(files).map(([path,content])=>({path,content,mode:"100644",type:"blob"}))});
-  const commit=await gh("/git/commits","POST",{message:"Publish reviewed Britain Asks template: "+t.slug,tree:tree.sha,parents:[head]});
+  const files:Record<string,string>={"content/published.json":JSON.stringify(next,null,2)+"\n","community.js":"window.BA_COMMUNITY_TEMPLATES = "+jsonScript(next)+";\n","index.html":newHome,"sitemap.xml":newSitemap};
+  const entries: any[]=Object.entries(files).map(([path,content])=>({path,content,mode:"100644",type:"blob"}));
+  if(removing&&previous){if(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(previous.slug))throw Error("Invalid previous slug.");entries.push({path:"templates/community/"+previous.slug+"/index.html",mode:"100644",type:"blob",sha:null});}
+  if(!removing)entries.push({path:t.resourcePath+"index.html",mode:"100644",type:"blob",content:page(t)});
+  const tree=await gh("/git/trees","POST",{base_tree:parent.tree.sha,tree:entries});
+  const commit=await gh("/git/commits","POST",{message:(removing?"Unpublish Britain Asks template: ":"Publish reviewed Britain Asks template: ")+t.slug,tree:tree.sha,parents:[head]});
   // Non-force update rejects divergent concurrent changes.
   await gh("/git/refs/heads/main","PATCH",{sha:commit.sha,force:false});
-  const mark=await fetch(api+"/rest/v1/cms_templates?id=eq."+encodeURIComponent(id)+"&updated_at=eq."+encodeURIComponent(updated_at),{method:"PATCH",headers:{...authHeaders,Prefer:"return=representation"},body:JSON.stringify({published_at:new Date().toISOString(),published_commit:commit.sha})});
+  const mark=await fetch(api+"/rest/v1/cms_templates?id=eq."+encodeURIComponent(id)+"&updated_at=eq."+encodeURIComponent(updated_at),{method:"PATCH",headers:{...authHeaders,Prefer:"return=representation"},body:JSON.stringify({published_at:removing?null:new Date().toISOString(),published_commit:removing?null:commit.sha})});
   const marked=mark.ok&&(await mark.json()).length===1;
-  return reply(200,{commit:commit.sha,url:origin+"/"+t.resourcePath,warning:marked?"":"The publication commit succeeded, but draft metadata was not updated. Check the public template before retrying."});
+  return reply(200,{commit:commit.sha,url:removing?null:origin+"/"+t.resourcePath,warning:marked?"":"The publication commit succeeded, but draft metadata was not updated. Check the public template before retrying."});
  }catch(e){console.error("Publishing request failed");return reply(500,{error:"Publishing could not be confirmed. Check GitHub and retry only if needed."})}
 });
